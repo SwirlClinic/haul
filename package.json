@@ -1,0 +1,14 @@
+{
+  "name": "haul",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Haul — a download manager you can read",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "cargo test -p haul-engine"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

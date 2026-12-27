@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Haul</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Icons, drawn once here and reused with <use>. -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6L12.5 8z"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v2.8h-2.8"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.5 1.5H13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 16 16"><path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 16 16"><path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h3M8.5 11.5h5"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="7" cy="11.5" r="1.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></symbol>
+    <symbol id="i-open" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5L8 8M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="c-video" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.5v5l4-2.5z"/></symbol>
+    <symbol id="c-audio" viewBox="0 0 20 20"><path d="M7.5 14.5V5l8-1.5v9.5"/><circle cx="5.5" cy="14.5" r="2"/><circle cx="13.5" cy="13" r="2"/></symbol>
+    <symbol id="c-image" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M3 14l4-3.5 3 2.5 3-3 4 4"/></symbol>
+    <symbol id="c-archive" viewBox="0 0 20 20"><rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="M10 2.5v2M10 6.5v2M10 10.5v2"/></symbol>
+    <symbol id="c-document" viewBox="0 0 20 20"><path d="M5.5 2.5h6l3.5 3.5v10a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 16V4a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M7 10h6M7 13h6M11.5 2.5V6H15"/></symbol>
+    <symbol id="c-program" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M6 8l2.5 2L6 12M10.5 12.5H14"/></symbol>
+    <symbol id="c-other" viewBox="0 0 20 20"><path d="M5.5 2.5h6l3.5 3.5v10a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 16V4a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M11.5 2.5V6H15"/></symbol>
+  </svg>
+
+  <header class="toolbar">
+    <button id="btn-add" class="btn primary" title="Add links (Ctrl/⌘ N)">
+      <svg class="ico"><use href="#i-plus"/></svg><span>Add links</span>
+    </button>
+    <div class="gap"></div>
+    <button id="btn-resume-all" class="btn" title="Resume every paused download">
+      <svg class="ico"><use href="#i-play"/></svg><span>Resume all</span>
+    </button>
+    <button id="btn-pause-all" class="btn" title="Pause everything">
+      <svg class="ico"><use href="#i-pause"/></svg><span>Pause all</span>
+    </button>
+    <button id="btn-clear" class="btn" title="Take finished downloads off the list (files stay on disk)">
+      <span>Clear finished</span>
+    </button>
+    <div class="spacer"></div>
+    <input id="search" class="field search" type="search" placeholder="Filter by name" aria-label="Filter by name" spellcheck="false">
+    <button id="btn-settings" class="btn icon-only" title="Settings" aria-label="Settings">
+      <svg class="ico"><use href="#i-gear"/></svg>
+    </button>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Show">
+    <button class="tab is-on" data-filter="all">All <span class="count" data-count="all">0</span></button>
+    <button class="tab" data-filter="active">Downloading <span class="count" data-count="active">0</span></button>
+    <button class="tab" data-filter="waiting">Waiting <span class="count" data-count="waiting">0</span></button>
+    <button class="tab" data-filter="finished">Finished <span class="count" data-count="finished">0</span></button>
+    <button class="tab" data-filter="failed">Failed <span class="count" data-count="failed">0</span></button>
+  </nav>
+
+  <main id="list" class="list" tabindex="0" aria-label="Downloads"></main>
+
+  <section id="empty" class="empty" hidden>
+    <svg class="empty-ico"><use href="#i-down"/></svg>
+    <h2 id="empty-title">No downloads yet</h2>
+    <p id="empty-text">Paste a link anywhere in this window, drop one here, or choose Add links.</p>
+  </section>
+
+  <footer class="statusbar">
+    <span id="stat-speed" class="stat-speed">Idle</span>
+    <span id="stat-counts" class="stat-counts"></span>
+    <span class="spacer"></span>
+    <button id="stat-limit" class="linkish" title="Change the speed limit">No speed limit</button>
+  </footer>
+
+  <!-- Add links -->
+  <dialog id="dlg-add" class="dialog wide" aria-labelledby="add-title">
+    <form method="dialog" id="add-form" class="dialog-body">
+      <h2 id="add-title">Add links</h2>
+
+      <section id="add-step-input">
+        <label class="label" for="add-text">Links to download, or page addresses to scan for files</label>
+        <textarea id="add-text" class="field area" rows="5" spellcheck="false"
+          placeholder="https://example.com/file.zip&#10;One link per line, or paste any text that contains links."></textarea>
+
+        <label class="label" for="add-dir">Save to</label>
+        <div class="row">
+          <input id="add-dir" class="field grow" type="text" spellcheck="false">
+          <button type="button" id="add-choose" class="btn">Choose…</button>
+        </div>
+
+        <details class="more">
+          <summary>More options</summary>
+          <label class="label" for="add-name">File name <span class="hint">(only when adding a single link)</span></label>
+          <input id="add-name" class="field" type="text" spellcheck="false" placeholder="Use the name the server gives">
+          <label class="label" for="add-checksum">Expected checksum <span class="hint">(MD5, SHA-1, SHA-256 or SHA-512; verified before the file gets its name)</span></label>
+          <input id="add-checksum" class="field mono" type="text" spellcheck="false" placeholder="e.g. a SHA-256 from the download page">
+          <label class="label" for="add-referer">Referrer <span class="hint">(some sites only serve files when this is their own address)</span></label>
+          <input id="add-referer" class="field" type="text" spellcheck="false" placeholder="https://…">
+        </details>
+      </section>
+
+      <section id="add-step-results" hidden>
+        <div id="grab-pages" class="grab-pages"></div>
+        <div class="row wrap" id="grab-chips"></div>
+        <div class="row">
+          <input id="grab-filter" class="field grow" type="search" placeholder="Filter these links" spellcheck="false">
+          <button type="button" id="grab-all" class="btn">Select all shown</button>
+          <button type="button" id="grab-none" class="btn">Select none</button>
+        </div>
+        <div id="grab-list" class="grab-list" role="listbox" aria-multiselectable="true"></div>
+      </section>
+
+      <p id="add-error" class="error" hidden></p>
+
+      <footer class="dialog-actions">
+        <button type="button" id="add-back" class="btn" hidden>Back</button>
+        <button type="button" id="grab-sizes" class="btn" hidden>Get sizes</button>
+        <span class="spacer"></span>
+        <button type="button" id="add-cancel" class="btn">Cancel</button>
+        <button type="button" id="add-scan" class="btn" title="Open each address as a web page and list the files it links to">Scan pages for files</button>
+        <button type="submit" id="add-go" class="btn primary">Download</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="dlg-settings" class="dialog" aria-labelledby="set-title">
+    <form method="dialog" id="set-form" class="dialog-body">
+      <h2 id="set-title">Settings</h2>
+      <label class="label" for="set-dir">Download folder</label>
+      <div class="row">
+        <input id="set-dir" class="field grow" type="text" spellcheck="false">
+        <button type="button" id="set-choose" class="btn">Choose…</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="label" for="set-active">Downloads at the same time</label>
+          <input id="set-active" class="field" type="number" min="1" max="16" step="1">
+        </div>
+        <div>
+          <label class="label" for="set-conns">Connections per download</label>
+          <input id="set-conns" class="field" type="number" min="1" max="32" step="1">
+        </div>
+        <div>
+          <label class="label" for="set-limit">Speed limit, KB/s <span class="hint">(0 = none)</span></label>
+          <input id="set-limit" class="field" type="number" min="0" step="1">
+        </div>
+        <div>
+          <label class="label" for="set-retries">Retries per connection</label>
+          <input id="set-retries" class="field" type="number" min="0" max="50" step="1">
+        </div>
+        <div>
+          <label class="label" for="set-height">Stream quality</label>
+          <select id="set-height" class="field">
+            <option value="0">Best available</option>
+            <option value="2160">Up to 2160p (4K)</option>
+            <option value="1080">Up to 1080p</option>
+            <option value="720">Up to 720p</option>
+            <option value="480">Up to 480p</option>
+            <option value="360">Up to 360p</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="set-agent">Browser identification (User-Agent)</label>
+          <input id="set-agent" class="field" type="text" spellcheck="false">
+        </div>
+      </div>
+      <label class="check">
+        <input id="set-clip" type="checkbox">
+        <span>Watch the clipboard for links to files <span class="hint">(off: Haul never reads the clipboard. Your system may ask for permission.)</span></span>
+      </label>
+      <h3 class="subhead">Accounts</h3>
+      <p class="fineprint">Your password goes to the site once, to sign in, and is not kept. Haul stores the session the
+        site returns and sends it to that site only.</p>
+      <div id="accounts" class="accounts"></div>
+      <p class="fineprint" id="set-info"></p>
+      <p id="set-error" class="error" hidden></p>
+      <footer class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" id="set-cancel" class="btn">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Remove -->
+  <dialog id="dlg-remove" class="dialog narrow" aria-labelledby="rm-title">
+    <form method="dialog" id="rm-form" class="dialog-body">
+      <h2 id="rm-title">Remove</h2>
+      <p id="rm-text"></p>
+      <label class="check" id="rm-files-row">
+        <input id="rm-files" type="checkbox">
+        <span>Also delete the finished files from disk</span>
+      </label>
+      <footer class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" id="rm-cancel" class="btn">Cancel</button>
+        <button type="submit" class="btn danger">Remove</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Checksum -->
+  <dialog id="dlg-sum" class="dialog" aria-labelledby="sum-title">
+    <form method="dialog" id="sum-form" class="dialog-body">
+      <h2 id="sum-title">Verify file</h2>
+      <p id="sum-file" class="fineprint"></p>
+      <label class="label" for="sum-expected">Checksum published by the source <span class="hint">(leave empty to just compute one)</span></label>
+      <input id="sum-expected" class="field mono" type="text" spellcheck="false" placeholder="Paste MD5, SHA-1, SHA-256 or SHA-512">
+      <label class="label" for="sum-algo">Type, when computing without one to compare</label>
+      <select id="sum-algo" class="field">
+        <option value="sha256">SHA-256</option>
+        <option value="sha512">SHA-512</option>
+        <option value="sha1">SHA-1</option>
+        <option value="md5">MD5</option>
+      </select>
+      <div id="sum-result" class="sum-result" hidden></div>
+      <p id="sum-error" class="error" hidden></p>
+      <footer class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" id="sum-close" class="btn">Close</button>
+        <button type="submit" id="sum-go" class="btn primary">Verify</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Yes/no question (used before opening a program) -->
+  <dialog id="dlg-ask" class="dialog narrow" aria-labelledby="ask-title">
+    <form method="dialog" id="ask-form" class="dialog-body">
+      <h2 id="ask-title"></h2>
+      <p id="ask-text"></p>
+      <footer class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" id="ask-cancel" class="btn">Cancel</button>
+        <button type="submit" id="ask-ok" class="btn primary">OK</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="menu" class="menu" role="menu" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="drop" class="drop" hidden><div>Drop links to add them</div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

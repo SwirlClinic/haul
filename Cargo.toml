@@ -1,0 +1,10 @@
+[workspace]
+members = ["engine", "src-tauri"]
+# Resolver 3 picks dependency versions that build with the `rust-version` below,
+# so the project compiles with the Rust that is installed rather than demanding the newest.
+resolver = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

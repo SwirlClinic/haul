@@ -1,0 +1,24 @@
+[package]
+name = "haul-engine"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+description = "Haul's download engine: segmented resumable HTTP downloads, HLS streams and link grabbing"
+license = "MIT"
+
+[dependencies]
+# HTTP + TLS. HTTP/2 is left out on purpose: every segment gets its own TCP connection.
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "system-proxy"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+# Audited primitives for checksums and AES-128 stream decryption (never hand-rolled).
+sha2 = "0.11"
+sha1 = "0.11"
+md-5 = "0.11"
+aes = "0.9"
+
+[[bin]]
+name = "haul-cli"
+path = "src/bin/haul-cli.rs"

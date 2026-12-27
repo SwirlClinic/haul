@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mark every file Haul creates as downloaded, so macOS Gatekeeper checks apps and
+	     installers before they first run, exactly as it does for browser downloads. -->
+	<key>LSFileQuarantineEnabled</key>
+	<true/>
+</dict>
+</plist>
