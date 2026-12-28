@@ -154,9 +154,12 @@ when run again.
 cargo test -p haul-engine
 ```
 
-50 tests, no internet needed. They run the engine against a small local web server
-(`engine/tests/common/mod.rs`) that can throttle, drop connections, refuse extra connections,
-ignore byte ranges and change a file between requests. Covered, among others: parallel ranges,
+50 tests, no internet needed. Every change is tested on GitHub on Linux, macOS and Windows
+(48 on Windows: two check Unix file permissions).
+
+The tests run the engine against a small local web server (`engine/tests/common/mod.rs`) that
+can throttle, drop connections, refuse extra connections, ignore byte ranges and change a
+file between requests. Covered, among others: parallel ranges,
 pause and resume, resume after a simulated crash and after a clean quit, flaky and
 connection-limited servers, servers without range support, checksums, a file that changed on
 the server, the speed limit, queue order, hostile file names, never overwriting, the link
@@ -215,8 +218,9 @@ their pieces in `name.ext.haulparts/`.
 - No browser extension yet. Copy a link and paste it, or switch on clipboard watching.
 - Addresses and extra headers (which may include cookies or `user:password@`) are stored in
   `state.json` as they were entered.
-- Developed and tested on macOS (Apple Silicon). Nothing in the code is macOS-specific and
-  Tauri targets Windows and Linux too, but those builds have not been run yet.
+- The engine's tests pass on Linux, macOS and Windows. The desktop window has only been built
+  and used on macOS (Apple Silicon). Nothing in it is macOS-specific and Tauri targets Windows
+  and Linux too, but those builds have not been run yet.
 - `Cargo.lock` pins Tauri to the newest releases that build with Rust 1.92. After upgrading
   Rust, `cargo update` moves to the latest.
 
