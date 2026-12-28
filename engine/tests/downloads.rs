@@ -45,7 +45,8 @@ fn downloads_over_several_connections() {
     let id = add(&e, server.url("/get/file"));
     let v = wait(&e, id, 30, done);
 
-    let path = root.join("dl/big file.bin");
+    // Joined part by part so the expected text uses the platform's own separator.
+    let path = root.join("dl").join("big file.bin");
     assert_eq!(v.path.as_deref(), Some(path.to_str().unwrap()));
     assert_eq!(fs::read(&path).unwrap(), data, "file content differs");
     assert_eq!(v.total, Some(data.len() as u64));

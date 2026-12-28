@@ -26,4 +26,4 @@ jobs:
         run: rustup update stable && rustup default stable && rustc --version
       # --locked: build exactly the dependency versions in Cargo.lock.
       - name: Test
-        run: cargo test -p haul-engine --locked
+        run: cargo test -p haul-engine --locked --no-fail-fast

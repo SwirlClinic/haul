@@ -269,6 +269,9 @@ fn handle(
     let drop_at = match res.drop_after {
         Some(n) if body.len() > n => {
             // Use up one of the planned drops, if any are left.
+            // Newer Rust renames this to `try_update`; the old name is kept so the
+            // tests still build with the Rust 1.92 the project supports.
+            #[allow(deprecated)]
             let took = res.drops.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |d| d.checked_sub(1)).is_ok();
             took.then_some(n)
         }
