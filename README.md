@@ -2,8 +2,15 @@
 
 ![Haul downloading three files, one paused](docs/screenshot.png)
 
+[![tests](https://github.com/SwirlClinic/haul/actions/workflows/test.yml/badge.svg)](https://github.com/SwirlClinic/haul/actions/workflows/test.yml)
+
 A download manager you can read. Haul does what JDownloader, Internet Download Manager and
-Free Download Manager are used for, in a code base small enough to audit in an afternoon.
+Free Download Manager are used for, in a code base small enough for one person to read from
+end to end.
+
+> **Status: version 0.1.** New, and so far used by one person on one Mac. There are no
+> prebuilt downloads: you build it from this source, which is the point. Read
+> [Limits](#limits) before relying on it.
 
 - **Fast, resumable downloads.** Files are split into byte ranges fetched over parallel
   connections. A connection that finishes early takes over half of the largest remaining
@@ -66,9 +73,9 @@ written.
 
 | Part | Lines | Written here |
 | --- | --- | --- |
-| `engine/` — downloads, streams, link grabber, queue, persistence, command-line tool | about 4,400 including unit tests, plus 1,000 of end-to-end tests | yes |
-| `src-tauri/` — window and commands | about 280 | yes |
-| `ui/` — interface | about 1,600 | yes |
+| `engine/` — downloads, streams, link grabber, hosting sites, queue, persistence, command-line tool | about 5,400 including unit tests, plus 1,500 of end-to-end tests | yes |
+| `src-tauri/` — window and commands | about 300 | yes |
+| `ui/` — interface | about 1,700 | yes |
 
 Third-party code, all open source and pinned in `Cargo.lock`:
 
@@ -97,7 +104,17 @@ that touches your downloads, and `haul-cli` runs that engine with no interface a
 
 ## Run it
 
-Needs Rust 1.92 or newer and, for bundling, Node (only for the Tauri command-line tool).
+Needs Rust 1.92 or newer and, for bundling, Node (only for the Tauri command-line tool). On
+Linux and Windows the window also needs the system packages listed in Tauri's
+[prerequisites](https://tauri.app/start/prerequisites/).
+
+```bash
+git clone https://github.com/SwirlClinic/haul.git
+```
+
+```bash
+cd haul
+```
 
 ```bash
 npm install
@@ -111,8 +128,9 @@ npm run dev
 npm run build
 ```
 
-`npm run build` produces the app bundle under `target/release/bundle/`. The interface is
-static, so `cargo run -p haul` works too.
+`npm run dev` opens the app straight from the source. `npm run build` produces the app bundle
+under `target/release/bundle/`. The interface is static, so `cargo run -p haul` works too,
+without Node.
 
 Set `HAUL_STATE_DIR` and `HAUL_DOWNLOAD_DIR` to try things out without touching your real
 list and Downloads folder.
@@ -178,8 +196,9 @@ ui/            index.html, styles.css, app.js
 
 State is one JSON file, `state.json`, in the app's data folder (shown at the bottom of
 Settings). If Haul cannot read a hosting site's page, it keeps one private copy of that page
-there (`unread-page-<site>.html`, replaced each time) so the cause can be found. Unfinished files are `name.ext.part` next to where the finished file will be;
-unfinished streams keep their pieces in `name.ext.haulparts/`.
+there (`unread-page-<site>.html`, replaced each time) so the cause can be found. Unfinished
+files are `name.ext.part` next to where the finished file will be; unfinished streams keep
+their pieces in `name.ext.haulparts/`.
 
 ## Limits
 
@@ -200,3 +219,21 @@ unfinished streams keep their pieces in `name.ext.haulparts/`.
   Tauri targets Windows and Linux too, but those builds have not been run yet.
 - `Cargo.lock` pins Tauri to the newest releases that build with Rust 1.92. After upgrading
   Rust, `cargo update` moves to the latest.
+
+## What it is for
+
+Haul fetches what you point it at, the way a browser would, only faster and more patiently.
+Whether you may download a particular file is between you, the site and whoever owns the
+file. Haul does not get around the things sites use to decide that: copy protection is
+refused, captchas are not solved, a wait a site imposes is kept, and a paid account is only
+ever used on the site it belongs to.
+
+## Problems and security
+
+Bugs and sites that stopped working are welcome as
+[issues](https://github.com/SwirlClinic/haul/issues). For anything that could put people who
+use Haul at risk, see [SECURITY.md](SECURITY.md) and report it privately first.
+
+## Licence
+
+[MIT](LICENSE). The crates Haul depends on keep their own licences.

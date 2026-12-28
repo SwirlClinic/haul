@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The workflow only reads the code. It has no secrets and can change nothing.
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: engine tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      # actions/checkout v7.0.1, pinned to the exact commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Rust version
+        run: rustup update stable && rustup default stable && rustc --version
+      # --locked: build exactly the dependency versions in Cargo.lock.
+      - name: Test
+        run: cargo test -p haul-engine --locked

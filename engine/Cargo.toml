@@ -5,6 +5,9 @@ edition = "2021"
 rust-version = "1.92"
 description = "Haul's download engine: segmented resumable HTTP downloads, HLS streams and link grabbing"
 license = "MIT"
+repository = "https://github.com/SwirlClinic/haul"
+# Not a crates.io package: build it from this repository.
+publish = false
 
 [dependencies]
 # HTTP + TLS. HTTP/2 is left out on purpose: every segment gets its own TCP connection.
