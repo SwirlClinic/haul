@@ -8,9 +8,9 @@ A download manager you can read. Haul does what JDownloader, Internet Download M
 Free Download Manager are used for, in a code base small enough for one person to read from
 end to end.
 
-> **Status: version 0.1.** New, and so far used by one person on one Mac. There are no
-> prebuilt downloads: you build it from this source, which is the point. Read
-> [Limits](#limits) before relying on it.
+> **Status: version 0.1.** New, and so far used by one person on one Mac. You can
+> [download a build](#download) that GitHub made from this source, or
+> [build it yourself](#build-it-yourself). Read [Limits](#limits) before relying on it.
 
 - **Fast, resumable downloads.** Files are split into byte ranges fetched over parallel
   connections. A connection that finishes early takes over half of the largest remaining
@@ -102,7 +102,41 @@ cargo vendor
 The engine has no dependency on Tauri: `cargo tree -p haul-engine` shows the much smaller set
 that touches your downloads, and `haul-cli` runs that engine with no interface at all.
 
-## Run it
+## Download
+
+Builds for macOS, Windows and Linux are on the
+[releases page](https://github.com/SwirlClinic/haul/releases/latest). Nobody uploads them by
+hand: GitHub's machines make them from the tagged source by following
+[`.github/workflows/release.yml`](.github/workflows/release.yml), and start each one once to
+check that it runs.
+
+They are **not signed with a paid Apple or Microsoft certificate**, so macOS and Windows warn
+before the first launch.
+
+| System | File | First launch |
+| --- | --- | --- |
+| macOS, Apple Silicon and Intel | `Haul_…_universal.dmg` | Drag Haul to Applications and open it. macOS says it could not verify the app. Open System Settings → Privacy & Security, find the message about Haul and choose **Open Anyway**. Needed once. |
+| Windows 10 and 11, 64-bit | `Haul_…_x64-setup.exe` | Windows says it protected your PC. Choose **More info**, then **Run anyway**. Installs for your user only, no administrator rights. |
+| Debian, Ubuntu and relatives | `Haul_…_amd64.deb` | `sudo apt install ./Haul_…_amd64.deb` |
+| Fedora, openSUSE and relatives | `Haul-…-1.x86_64.rpm` | `sudo dnf install ./Haul-…-1.x86_64.rpm` |
+
+On Windows, Haul draws its window with Microsoft's WebView2, which Windows 11 and an
+up-to-date Windows 10 already have. The installer does not download it, or anything else.
+
+### Check that a download is the file built here
+
+Each release has a `SHA256SUMS.txt` to compare against. Better, GitHub keeps a signed record
+of which commit and which run of the workflow produced each file. The
+[GitHub command-line tool](https://cli.github.com) checks a download against it:
+
+```bash
+gh attestation verify Haul_0.1.0_universal.dmg --repo SwirlClinic/haul
+```
+
+A build still asks you to trust GitHub's machines and the compilers on them. If you would
+rather trust only what you can read, build it yourself.
+
+## Build it yourself
 
 Needs Rust 1.92 or newer and, for bundling, Node (only for the Tauri command-line tool). On
 Linux and Windows the window also needs the system packages listed in Tauri's
@@ -219,9 +253,10 @@ their pieces in `name.ext.haulparts/`.
 - No browser extension yet. Copy a link and paste it, or switch on clipboard watching.
 - Addresses and extra headers (which may include cookies or `user:password@`) are stored in
   `state.json` as they were entered.
-- The engine's tests pass on Linux, macOS and Windows. The desktop window has only been built
-  and used on macOS (Apple Silicon). Nothing in it is macOS-specific and Tauri targets Windows
-  and Linux too, but those builds have not been run yet.
+- The engine's tests pass on Linux, macOS and Windows. The Mac app on Apple Silicon is the
+  one in daily use. The Windows and Linux builds are started once on GitHub's machines each
+  time they are made, and the build fails if the app does not come up, but nobody has used
+  them by hand yet. The Intel half of the Mac build and the `.rpm` have not been run at all.
 - `Cargo.lock` pins Tauri to the newest releases that build with Rust 1.92. After upgrading
   Rust, `cargo update` moves to the latest.
 
