@@ -210,9 +210,10 @@ their pieces in `name.ext.haulparts/`.
   `ffmpeg -i video.mp4 -i video.audio.m4a -c copy joined.mp4` does it.
 - A paused stream resumes at the last finished piece; half-fetched pieces are fetched again.
 - Live streams, MPEG-DASH and BitTorrent are not supported. Captchas are never solved.
-- FileKeeper is the only hosting site Haul knows so far. Its support follows the site's
-  public pages and is tested against a local stand-in; a signed-in download on the real site
-  has not been run yet. Files with their own password on the site are not supported.
+- FileKeeper is the only hosting site Haul knows so far. Signed-in downloads from the real
+  site have been checked by hand: two files of about 10 GB each, both finished at the size
+  the site reported. The signed-out path, with its wait, has only been run against the local
+  stand-in the tests use. Files with their own password on the site are not supported.
 - A site session is stored in `state.json` (private to your user) until you sign out or it
   expires; after that, sign in again.
 - No browser extension yet. Copy a link and paste it, or switch on clipboard watching.
